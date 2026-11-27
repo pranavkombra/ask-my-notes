@@ -1,0 +1,75 @@
+"""Ask My Notes: the retrieval part of RAG, in plain Python (no installs)."""
+import math
+import re
+from collections import Counter
+
+NOTES = [
+    "Python lists are ordered and mutable. Tuples are ordered and immutable.",
+    "An embedding turns text into a vector of numbers so we can compare meaning.",
+    "Cosine similarity measures the angle between two vectors.",
+    "RAG retrieves relevant documents and gives them to a language model as context.",
+    "An API lets one program send requests to another program and get responses.",
+    "Overfitting means a model memorizes training data and fails on new data.",
+]
+
+STOPWORDS = {"a", "an", "the", "is", "are", "and", "to", "of", "on", "in",
+             "it", "so", "we", "as", "what", "how", "does", "do"}
+
+
+# Step 1: split text into clean words (tokens)
+def tokenize(text):
+    words = re.findall(r"[a-z]+", text.lower())
+    return [w for w in words if w not in STOPWORDS]
+
+
+# Step 2: rare words get a higher weight (IDF)
+def compute_idf(docs):
+    counts = Counter(word for doc in docs for word in set(tokenize(doc)))
+    return {w: math.log(len(docs) / c) + 1 for w, c in counts.items()}
+
+
+# Step 3: turn text into a vector {word: weight}
+def vectorize(text, idf):
+    tf = Counter(tokenize(text))
+    return {w: n * idf[w] for w, n in tf.items() if w in idf}
+
+
+# Step 4: compare two vectors (1 = same direction, 0 = nothing shared)
+def cosine(a, b):
+    dot = sum(a[w] * b[w] for w in a if w in b)
+    length_a = math.sqrt(sum(v * v for v in a.values()))
+    length_b = math.sqrt(sum(v * v for v in b.values()))
+    if length_a == 0 or length_b == 0:
+        return 0.0
+    return dot / (length_a * length_b)
+
+
+# Step 5: find the best matching notes
+def search(question, docs, top_k=2):
+    idf = compute_idf(docs)
+    q = vectorize(question, idf)
+    scored = [(cosine(q, vectorize(d, idf)), d) for d in docs]
+    scored.sort(reverse=True)
+    return [(score, doc) for score, doc in scored[:top_k] if score > 0]
+
+
+# Step 6: build the prompt you would send to an LLM
+def build_prompt(question, results):
+    context = "\n".join(f"- {doc}" for _, doc in results)
+    return ("Answer using only this context. If the answer is not there, "
+            f"say you don't know.\n\nContext:\n{context}\n\nQuestion: {question}")
+
+
+if __name__ == "__main__":
+    while True:
+        question = input("\nAsk a question (or 'quit'): ").strip()
+        if question.lower() == "quit":
+            break
+        results = search(question, NOTES)
+        if not results:
+            print("No matching note found.")
+            continue
+        for score, doc in results:
+            print(f"[{score:.2f}] {doc}")
+        print("\n--- Prompt for an LLM ---")
+        print(build_prompt(question, results))
