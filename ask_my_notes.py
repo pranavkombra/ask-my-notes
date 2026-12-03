@@ -18,10 +18,16 @@ MIN_SCORE = 0.15  # notes scoring below this are treated as irrelevant
 
 
 # Step 1: split text into clean words (tokens)
+def normalize(word):
+    # Simple plural handling: "tuples" -> "tuple", but keep "class" and "analysis"
+    if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "is", "us")):
+        return word[:-1]
+    return word
+
+
 def tokenize(text):
     words = re.findall(r"[a-z]+", text.lower())
-    return [w for w in words if w not in STOPWORDS]
-
+    return [normalize(w) for w in words if w not in STOPWORDS]
 
 # Step 2: rare words get a higher weight (IDF)
 def compute_idf(docs):
