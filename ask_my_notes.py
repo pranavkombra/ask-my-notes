@@ -67,6 +67,13 @@ def build_prompt(question, results):
     return ("Answer using only this context. If the answer is not there, "
             f"say you don't know.\n\nContext:\n{context}\n\nQuestion: {question}")
 
+def validate_question(question):
+    """Return an error message, or None if the question is valid."""
+    if len(question) > MAX_QUESTION_LENGTH:
+        return f"Question is too long (max {MAX_QUESTION_LENGTH} characters)."
+    if not tokenize(question):
+        return "Please ask a question with at least one meaningful word."
+    return None
 
 if __name__ == "__main__":
     while True:
