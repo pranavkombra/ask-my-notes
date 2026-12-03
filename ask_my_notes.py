@@ -51,7 +51,7 @@ def search(question, docs, top_k=2):
     q = vectorize(question, idf)
     scored = [(cosine(q, vectorize(d, idf)), d) for d in docs]
     scored.sort(reverse=True)
-    return [(score, doc) for score, doc in scored[:top_k] if score > 0]
+    return [(score, doc) for score, doc in scored[:top_k] if score >= MIN_SCORE]
 
 
 # Step 6: build the prompt you would send to an LLM
