@@ -14,6 +14,7 @@ NOTES = [
 
 STOPWORDS = {"a", "an", "the", "is", "are", "and", "to", "of", "on", "in",
              "it", "so", "we", "as", "what", "how", "does", "do"}
+MIN_SCORE = 0.15  # notes scoring below this are treated as irrelevant
 
 
 # Step 1: split text into clean words (tokens)
