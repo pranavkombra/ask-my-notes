@@ -19,6 +19,16 @@ MAX_QUESTION_LENGTH = 200
 
 
 # Step 1: split text into clean words (tokens)
+def load_notes(path="notes.txt"):
+    try:
+        with open(path, encoding="utf-8") as file:
+            notes = [line.strip() for line in file if line.strip()]
+    except FileNotFoundError:
+        return NOTES
+    return notes or NOTES
+
+
+# Step 1: split text into clean words (tokens)
 def normalize(word):
     # Simple plural handling: "tuples" -> "tuple", but keep "class" and "analysis"
     if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "is", "us")):
