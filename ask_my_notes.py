@@ -85,7 +85,7 @@ if __name__ == "__main__":
         question = input("\nAsk a question (or 'quit'): ").strip()
         if question.lower() == "quit":
             break
-        results = search(question, NOTES)
+                results = search(question, index)
         if not results:
             print("No matching note found.")
             continue
