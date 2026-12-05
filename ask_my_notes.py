@@ -106,5 +106,6 @@ if __name__ == "__main__":
             continue
         for score, doc in results:
             print(f"[{score:.2f}] {doc}")
+            print(f"       matched: {', '.join(matched_words(question, doc))}")
         print("\n--- Prompt for an LLM ---")
         print(build_prompt(question, results))
