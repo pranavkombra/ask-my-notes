@@ -53,10 +53,15 @@ def cosine(a, b):
 
 
 # Step 5: find the best matching notes
-def search(question, docs, top_k=2):
+def build_index(docs):
     idf = compute_idf(docs)
+    return idf, [(d, vectorize(d, idf)) for d in docs]
+
+
+def search(question, index, top_k=2):
+    idf, entries = index
     q = vectorize(question, idf)
-    scored = [(cosine(q, vectorize(d, idf)), d) for d in docs]
+    scored = [(cosine(q, vector), d) for d, vector in entries]
     scored.sort(reverse=True)
     return [(score, doc) for score, doc in scored[:top_k] if score >= MIN_SCORE]
 
