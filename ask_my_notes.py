@@ -90,7 +90,7 @@ def validate_question(question):
         return "Please ask a question with at least one meaningful word."
     return None
 if __name__ == "__main__":
-    index = build_index(NOTES)
+        index = build_index(load_notes())
     while True:
         question = input("\nAsk a question (or 'quit'): ").strip()
         if question.lower() == "quit":
