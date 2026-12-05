@@ -97,9 +97,17 @@ def validate_question(question):
 if __name__ == "__main__":
         index = build_index(load_notes())
     while True:
-        question = input("\nAsk a question (or 'quit'): ").strip()
-        if question.lower() == "quit":
+            try:
+            question = input("\nAsk a question (or 'quit'): ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\nGoodbye.")
             break
+        if question.lower() in ("quit", "exit"):
+            break
+        error = validate_question(question)
+        if error:
+            print(error)
+            continue
                 results = search(question, index)
         if not results:
             print("No matching note found.")
