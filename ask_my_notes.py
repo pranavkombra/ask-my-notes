@@ -77,6 +77,11 @@ def search(question, index, top_k=2):
 
 
 # Step 6: build the prompt you would send to an LLM
+def matched_words(question, doc):
+    return sorted(set(tokenize(question)) & set(tokenize(doc)))
+
+
+# Step 6: build the prompt you would send to an LLM
 def build_prompt(question, results):
     context = "\n".join(f"- {doc}" for _, doc in results)
     return ("Answer using only this context. If the answer is not there, "
