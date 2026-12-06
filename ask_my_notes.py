@@ -72,9 +72,8 @@ def search(question, index, top_k=2):
     idf, entries = index
     q = vectorize(question, idf)
     scored = [(cosine(q, vector), d) for d, vector in entries]
-    scored.sort(reverse=True)
+    scored.sort(key=lambda item: item[0], reverse=True)
     return [(score, doc) for score, doc in scored[:top_k] if score >= MIN_SCORE]
-
 
 # Step 6: build the prompt you would send to an LLM
 def matched_words(question, doc):
