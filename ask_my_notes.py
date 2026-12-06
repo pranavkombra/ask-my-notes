@@ -2,6 +2,9 @@
 import math
 import re
 from collections import Counter
+from pathlib import Path
+
+NOTES_PATH = Path(__file__).parent / "notes.txt"
 
 NOTES = [
     "Python lists are ordered and mutable. Tuples are ordered and immutable.",
@@ -19,7 +22,7 @@ MAX_QUESTION_LENGTH = 200
 
 
 # Step 1: split text into clean words (tokens)
-def load_notes(path="notes.txt"):
+def load_notes(path=NOTES_PATH):
     try:
         with open(path, encoding="utf-8") as file:
             notes = [line.strip() for line in file if line.strip()]
