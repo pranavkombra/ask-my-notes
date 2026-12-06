@@ -95,9 +95,9 @@ def validate_question(question):
         return "Please ask a question with at least one meaningful word."
     return None
 if __name__ == "__main__":
-        index = build_index(load_notes())
+    index = build_index(load_notes())
     while True:
-            try:
+        try:
             question = input("\nAsk a question (or 'quit'): ").strip()
         except (EOFError, KeyboardInterrupt):
             print("\nGoodbye.")
@@ -108,7 +108,7 @@ if __name__ == "__main__":
         if error:
             print(error)
             continue
-                results = search(question, index)
+        results = search(question, index)
         if not results:
             print("No matching note found.")
             continue
